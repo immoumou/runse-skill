@@ -1,0 +1,7 @@
+interface:
+  display_name: "Runse skill"
+  short_description: "让中文文章和 PPT 文案更自然、更有判断"
+  default_prompt: "Use $runse-skill to diagnose or revise this Chinese draft while preserving facts and responsibility boundaries."
+
+policy:
+  allow_implicit_invocation: true

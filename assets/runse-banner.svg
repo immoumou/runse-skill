@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">Runse 润色</title><desc id="desc">把完整的意思写成连贯的中文。深蓝底色，青绿与橙色线条连接材料、解释与判断。</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102a43"/><stop offset="1" stop-color="#142031"/></linearGradient></defs>
+<rect width="1200" height="330" rx="24" fill="url(#bg)"/>
+<path d="M804 75h220v180H804z" fill="#163c4b" opacity=".65"/>
+<path d="M837 113h115m-115 30h152m-152 30h83m-83 30h132" fill="none" stroke="#57c8b6" stroke-width="9" stroke-linecap="round"/>
+<path d="M970 113h42m-83 60h83m-35 30h35" fill="none" stroke="#efb767" stroke-width="9" stroke-linecap="round"/>
+<g font-family="system-ui, sans-serif"><text x="70" y="73" font-size="16" letter-spacing="4" fill="#73d5c3">CHINESE EDITING · MEANING FIRST</text>
+<text x="64" y="170" font-size="82" font-weight="700" fill="#fff">Runse <tspan font-size="52" fill="#8ce0d1">润色</tspan></text>
+<text x="70" y="235" font-size="28" fill="#d8e7f2">把完整的意思写成连贯的中文</text>
+<text x="70" y="281" font-size="18" fill="#9fb5c7">事实与条件 · 解释与推理 · 作者的判断</text></g>
+</svg>

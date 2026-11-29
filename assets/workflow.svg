@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title desc">
+<title id="title">Runse 编辑流程</title><desc id="desc">完整材料经过按原意写、单读成稿、回源核对，形成待人工复审的正文。可选脚本仅提供复查候选。</desc>
+<rect width="1200" height="280" rx="18" fill="#f1f5f9"/>
+<g fill="#fff" stroke="#cbd5e1"><rect x="28" y="48" width="200" height="124" rx="12"/><rect x="264" y="48" width="200" height="124" rx="12"/><rect x="500" y="48" width="200" height="124" rx="12"/><rect x="736" y="48" width="200" height="124" rx="12"/><rect x="972" y="48" width="200" height="124" rx="12"/></g>
+<g fill="none" stroke="#0f766e" stroke-width="3"><path d="M236 110h19m-7-6 7 6-7 6M472 110h19m-7-6 7 6-7 6M708 110h19m-7-6 7 6-7 6M944 110h19m-7-6 7 6-7 6"/></g>
+<g font-family="system-ui, sans-serif" text-anchor="middle"><g fill="#0f766e" font-size="13" font-weight="700"><text x="128" y="76">INPUT</text><text x="364" y="76">01 · WRITE</text><text x="600" y="76">02 · READ</text><text x="836" y="76">03 · CHECK</text><text x="1072" y="76">HUMAN REVIEW</text></g>
+<g fill="#102a43" font-size="25" font-weight="600"><text x="128" y="115">完整材料</text><text x="364" y="115">按原意写</text><text x="600" y="115">单读成稿</text><text x="836" y="115">回源核对</text><text x="1072" y="115">人工复审</text></g>
+<g fill="#526579" font-size="16"><text x="128" y="145">任务、读者与范围</text><text x="364" y="145">全文与完整意思</text><text x="600" y="145">实际阅读与推进</text><text x="836" y="145">命题、条件与归属</text><text x="1072" y="145">判断、补充与定稿</text></g>
+<text x="600" y="222" font-size="18" fill="#87500c">可选脚本 → 提供复查候选；检查完成不等于文章写好</text></g>
+</svg>

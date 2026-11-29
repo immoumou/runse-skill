@@ -1,0 +1,20 @@
+# Local inputs and generated output do not belong in the release repository.
+.agents/
+.claude/
+research/
+corpus/
+experiments/
+logs/
+tmp/
+review-packages/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak

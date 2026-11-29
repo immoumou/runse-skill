@@ -1,0 +1,134 @@
+"""Locate prose candidates; never rewrite, grade naturalness, or infer authorship.
+
+Usage: python audit_prose.py article.md [another.md ...]
+Reads UTF-8 Markdown and prints JSON. Does not write files or use the network.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+
+REFERENCE_HEADING = re.compile(
+    r"^#{1,6}\s+(?:参考资料|参考文献|主要参考资料|文末参考资料|References|Sources)\s*$",
+    re.I,
+)
+LINK = re.compile(r"(?<!!)\[([^\]]+)\]\((https?://[^)]+)\)")
+URL = re.compile(r"https?://[^\s<>]+")
+
+
+def paragraphs(text: str):
+    pending: list[str] = []
+    start = 0
+    fence: tuple[str, int] | None = None
+    reference_level: int | None = None
+    for line_no, line in enumerate(text.splitlines(), 1):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker and (fence is None or (
+            marker.group(1)[0] == fence[0]
+            and len(marker.group(1)) >= fence[1]
+            and not marker.group(2).strip()
+        )):
+            if pending:
+                yield start, "\n".join(pending)
+                pending = []
+            token = marker.group(1)
+            if fence is None:
+                fence = (token[0], len(token))
+            else:
+                fence = None
+            continue
+        if fence:
+            continue
+        heading = re.match(r"^(#{1,6})\s+", line)
+        if heading and reference_level is not None and len(heading.group(1)) <= reference_level:
+            reference_level = None
+        if heading and REFERENCE_HEADING.match(line.strip()):
+            reference_level = len(heading.group(1))
+        protected = (
+            reference_level is not None
+            or re.match(r"^\s*\[\^[^\]]+\]:", line)
+            or re.match(r"^\s*(?:#{1,6}\s|>|\||!\[|[-*+]\s|\d+[.)]\s)", line)
+            or line.startswith(("    ", "\t"))
+            or line.strip() in ("---", "***", "___")
+        )
+        if not line.strip() or protected:
+            if pending:
+                yield start, "\n".join(pending)
+                pending = []
+            continue
+        if not pending:
+            start = line_no
+        pending.append(line)
+    if pending:
+        yield start, "\n".join(pending)
+
+
+def audit(text: str) -> dict:
+    found = []
+    units = list(paragraphs(text))
+    for paragraph_no, (line_no, raw) in enumerate(units, 1):
+        clean = re.sub(r"(`+)(.+?)\1", "", raw)
+        links = list(LINK.finditer(clean))
+        clean = LINK.sub(r"\1", clean)
+        bare_urls = list(URL.finditer(clean))
+        clean = URL.sub("", clean)
+        first = re.split(r"[。！？!?]", clean, maxsplit=1)[0].strip()
+        if first and not re.search(r"[，,；;：:—（）()]", first):
+            found.append({
+                "kind": "opening_without_internal_break",
+                "line": line_no,
+                "paragraph": paragraph_no,
+                "text": first,
+                "review": "连读整个句群；无句内停顿只是候选，清楚的独立首句可保留，勿为消除命中加逗号。",
+                "reference": "references/sentence-continuity.md",
+            })
+        label = re.match(r"^\s*(?:图|表)\s*[0-9一二三四五六七八九十]+(?:[.-]\d+)*\s*[：:]", clean)
+        for match in re.finditer(r"[：:]", clean):
+            found.append({
+                "kind": "colon_in_prose",
+                "line": line_no + clean[:match.start()].count("\n"),
+                "paragraph": paragraph_no,
+                "text": clean,
+                "review": "查是否解释性连接、真实列表、时刻或直接引语；不自动替换。",
+                "reference": "references/full-rewrite.md",
+                "surface_hint": "figure_or_table_label_shape" if label and match.start() == label.end() - 1 else None,
+            })
+        if links or bare_urls:
+            found.append({
+                "kind": "external_link_in_body",
+                "line": line_no,
+                "paragraph": paragraph_no,
+                "text": raw,
+                "review": "公众号引用按当前约定转为脚注标号及文末来源；核对支持关系。",
+                "reference": "references/editorial-rubric.md",
+            })
+    return {
+        "purpose": "candidate discovery only; no prose acceptance or AI score",
+        "paragraphs_inspected": len(units),
+        "findings": found,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", nargs="+", type=Path)
+    args = parser.parse_args()
+    try:
+        documents = [
+            {"path": str(path), **audit(path.read_text(encoding="utf-8-sig"))}
+            for path in args.paths
+        ]
+    except (OSError, UnicodeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps({
+        "schema": "runse-prose-candidates-1",
+        "documents": documents,
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
