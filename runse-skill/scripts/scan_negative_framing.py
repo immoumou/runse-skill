@@ -4,6 +4,7 @@ Usage: python scan_negative_framing.py draft.md [another.md ...]
 Results include lexical false positives and protected literals for human review.
 An empty result does not establish semantic completeness or prose quality.
 Surface hints describe matched character strings, not permission to ignore them.
+Exit status: 0 completed, 1 input read/encoding error, 2 invalid arguments.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 
@@ -74,7 +76,7 @@ def scan(text: str) -> list[dict]:
     return found
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="+")
     args = parser.parse_args()
@@ -86,7 +88,8 @@ def main() -> None:
                 "candidates": scan(path.read_text(encoding="utf-8-sig")),
             })
     except (OSError, UnicodeError) as exc:
-        parser.error(str(exc))
+        print(f"{parser.prog}: {exc}", file=sys.stderr)
+        return 1
     print(json.dumps({
         "schema": "runse-negative-candidates-0.2",
         "purpose": "candidate discovery, not prose acceptance or an AI score",
@@ -94,6 +97,8 @@ def main() -> None:
         "documents": documents,
     }, ensure_ascii=False, indent=2))
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,0 +1,44 @@
+name: 改写或脚本问题
+description: 提交具体阅读问题、内容遗漏、脚本错误或文档纠错
+title: "[反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请只填写有权分享、已脱敏的最小片段。Issues 的可见性随仓库状态变化，请勿附客户资料、密钥或私人全文。
+  - type: input
+    id: version
+    attributes:
+      label: Runse 版本或提交号
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 模型、平台与使用方式
+      description: 写明模型名称、平台，以及完整技能安装或聊天窗口粘贴规则等使用方式；脚本问题填写 Python 和系统版本。
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: 本次任务与必须保留的内容
+      description: 说明文章用途、读者、修改范围和已经给模型的要求；脚本问题填写执行命令。
+    validations:
+      required: true
+  - type: textarea
+    id: original
+    attributes:
+      label: 原稿片段或输入
+      description: 保留理解问题所需的前后文；无需上传整篇稿件。
+  - type: textarea
+    id: rewritten
+    attributes:
+      label: 改稿片段或实际输出
+  - type: textarea
+    id: problem
+    attributes:
+      label: 哪一处出了问题，期望怎样处理
+      description: 指出遗漏、误解、衔接断裂或语气偏差的具体位置；脚本问题附完整报错。
+    validations:
+      required: true

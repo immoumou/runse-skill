@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {
     ".gitattributes", ".gitignore", "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
     "assets/runse-banner.svg", "assets/workflow.svg",
-    "docs/SOURCES.md", "docs/VALIDATION.md", "docs/RELEASE.md",
+    "docs/SOURCES.md", "docs/RELEASE.md", "CHANGELOG.md",
+    ".github/ISSUE_TEMPLATE/feedback.yml",
     "runse-skill/SKILL.md", "runse-skill/agents/openai.yaml",
     "runse-skill/references/full-rewrite.md",
     "runse-skill/references/negative-framing.md",
@@ -24,7 +25,7 @@ ALLOWED = {
     "runse-skill/references/revision-lab.md",
     "runse-skill/scripts/audit_prose.py",
     "runse-skill/scripts/scan_negative_framing.py",
-    "tests/test_scanners.py", "scripts/validate_release.py",
+    "scripts/validate_release.py",
 }
 
 SENSITIVE = {
@@ -77,7 +78,7 @@ def check():
                     errors.append(f"missing image: {name} -> {target}")
     if (ROOT / "runse-skill/SKILL.md").is_file():
         skill = (ROOT / "runse-skill/SKILL.md").read_text(encoding="utf-8-sig")
-        if not re.match(r"\A---\nname: runse-skill\ndescription: [^\n]+\n---\n", skill):
+        if not re.match(r"\A---\nname: runse-skill\ndescription: [^\n]+\nlicense: MIT\nmetadata:\n  version: \"\d+\.\d+\.\d+\"\n---\n", skill):
             errors.append("invalid skill frontmatter")
     flow = ROOT / "runse-skill/references/full-rewrite.md"
     if flow.is_file():

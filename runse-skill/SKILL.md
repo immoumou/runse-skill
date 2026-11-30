@@ -1,6 +1,9 @@
 ---
 name: runse-skill
 description: Edit Chinese articles, public-account posts, blog drafts, PowerPoint source copy, and local-agent answers so they read naturally while preserving facts, terminology, author judgment, and responsibility boundaries. Use when the user asks for 去AI味、自然中文、说人话、文章润色、PPT素材优化 or answers that should sound less templated; do not use to evade AIGC detection or to rewrite formal legal/contract text.
+license: MIT
+metadata:
+  version: "0.1.1"
 ---
 
 # Runse

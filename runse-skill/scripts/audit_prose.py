@@ -2,6 +2,7 @@
 
 Usage: python audit_prose.py article.md [another.md ...]
 Reads UTF-8 Markdown and prints JSON. Does not write files or use the network.
+Exit status: 0 completed, 1 input read/encoding error, 2 invalid arguments.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 
@@ -113,9 +115,27 @@ def audit(text: str) -> dict:
     }
 
 
-def main() -> None:
+FINDING_KINDS = frozenset({
+    "opening_without_internal_break", "colon_in_prose", "external_link_in_body",
+})
+
+
+def parse_kinds(value: str) -> frozenset[str]:
+    kinds = [part.strip() for part in value.split(",")]
+    kinds = ["external_link_in_body" if kind == "external_link" else kind for kind in kinds]
+    invalid = set(kinds) - FINDING_KINDS
+    if invalid:
+        raise argparse.ArgumentTypeError(
+            "unknown or empty kind: " + ", ".join(sorted(repr(kind) for kind in invalid))
+            + "; choose from " + ", ".join(sorted(FINDING_KINDS))
+        )
+    return frozenset(kinds)
+
+
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path)
+    parser.add_argument("--kind", type=parse_kinds, help="comma-separated finding kinds; default: all")
     args = parser.parse_args()
     try:
         documents = [
@@ -123,12 +143,18 @@ def main() -> None:
             for path in args.paths
         ]
     except (OSError, UnicodeError) as exc:
-        parser.error(str(exc))
+        print(f"{parser.prog}: {exc}", file=sys.stderr)
+        return 1
+    if args.kind is not None:
+        for document in documents:
+            document["findings"] = [item for item in document["findings"] if item["kind"] in args.kind]
     print(json.dumps({
         "schema": "runse-prose-candidates-1",
         "documents": documents,
     }, ensure_ascii=False, indent=2))
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
