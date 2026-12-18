@@ -3,7 +3,7 @@ name: runse-skill
 description: Edit Chinese articles, public-account posts, blog drafts, PowerPoint source copy, and local-agent answers so they read naturally while preserving facts, terminology, author judgment, and responsibility boundaries. Use when the user asks for 去AI味、自然中文、说人话、文章润色、PPT素材优化 or answers that should sound less templated; do not use to evade AIGC detection or to rewrite formal legal/contract text.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Runse
@@ -18,6 +18,8 @@ metadata:
 - **局部润色／原位修订**：守住指定范围和格式，读上下文后修改，不擅自重写全文。
 - **材料起草**：按用户指定体裁组织；公众号沿完整改写流程展开。技术解读、测评、随笔和操作指南各按用途写，题材含采购或安全也不自动改成经办指南。
 - **只审稿**：报告实际位置、阅读后果及修复方向；用户已经要求改稿时交正文。
+
+用户已有认可的成稿、段落或表格时，先按本轮意见定向修复和补充；已经写清楚的内容直接沿用，不能因“再改一版”自动重写全文或重新压缩。明确授权全文重写时再按全文流程处理。
 
 用户说“最新版”“再试一版”时，重读当前入口与full-rewrite。AI辅助写作不等于确认经历虚构；明确为无真人素材的合成经历才可撤掉表演。
 
@@ -34,6 +36,8 @@ metadata:
 ## 写作与复查分开
 
 全文按full-rewrite三步走：写完整意思；单读成稿查全篇与节内推进；回源并执行C01—C10。中途在约三分之一或3—5段时，以先到者为准，只据已写内容复述，讲不清就重写当前单元。
+
+对已确认的问题，按“定位原句→还原它在上下文中的意思→修复相关句群→单读并回源→交付实际修订版”完成处理。问题清单、替换建议和扫描结果都不能代替实际改稿；修后须在最终输出或重新打开的交付文件中核对，不能拿中间草稿代替。用户只要求审稿时停在诊断，不擅自改文件。
 
 有文件及代码工具、Python 3.10+时，可用`python -B -X utf8 "<技能目录>/scripts/audit_prose.py" "<稿件路径>"`与同目录的`scan_negative_framing.py`辅助复查；环境使用`python3`时替换命令名。路径加引号，不依赖当前目录。两脚本只读UTF-8稿件并向终端输出候选，不改稿、不联网；保存输出须遵守用户的目录权限。
 
