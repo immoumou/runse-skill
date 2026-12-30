@@ -144,6 +144,8 @@ python -B -X utf8 runse-skill/scripts/scan_negative_framing.py "article.md"
 
 ## 现状与局限
 
+当前主分支为 v0.1.3，页首保留 v0.1.2 固定版下载。新版可在 `audit_prose.py` 命令中加入 `--read-through`，按 Markdown 标题列出每节首尾正文和行号，供人连读。这个选项会在本地输出原段，注意保护稿件。标题下只有列表、引用或图表时请回原稿阅读。
+
 v0.1.2 是首个公开实验版。发稿前请自己读一遍，拿不准的地方回原稿核对。
 
 ## 项目结构与维护

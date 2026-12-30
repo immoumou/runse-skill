@@ -3,7 +3,7 @@ name: runse-skill
 description: Edit Chinese articles, public-account posts, blog drafts, PowerPoint source copy, and local-agent answers so they read naturally while preserving facts, terminology, author judgment, and responsibility boundaries. Use when the user asks for 去AI味、自然中文、说人话、文章润色、PPT素材优化 or answers that should sound less templated; do not use to evade AIGC detection or to rewrite formal legal/contract text.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Runse
@@ -35,6 +35,8 @@ metadata:
 对已确认的问题，按“定位原句→还原它在上下文中的意思→修复相关句群→单读并回源→交付实际修订版”完成处理。问题清单、替换建议和扫描结果都不能代替实际改稿；修后须在最终输出或重新打开的交付文件中核对，不能拿中间草稿代替。用户只要求审稿时停在诊断，不擅自改文件。
 
 有文件及代码工具、Python 3.10+时，可用`python -B -X utf8 "<技能目录>/scripts/audit_prose.py" "<稿件路径>"`与同目录的`scan_negative_framing.py`辅助复查；环境使用`python3`时替换命令名。路径加引号，不依赖当前目录。两脚本只读UTF-8稿件并向终端输出候选，不改稿、不联网；保存输出须遵守用户的目录权限。
+
+论述跳跃、例子太碎或收尾发虚时，先按 [full-rewrite 第二节](references/full-rewrite.md) 连读前后两节，再改句。可给 audit_prose.py 加 `--read-through` 在本地查看标题、节首和节尾原文。它会输出整段文字，含敏感稿件时勿外传。单段只列一次，空节可能含图表或引文，判断前回正文核对。
 
 无脚本或不能运行时，仍逐段查看首句及相邻句、解释性冒号、正文引用位置，找出否定与反转表达后按含义处理，不跳过复查也不要求安装环境。使用脚本时同样逐处判断并连读修改单元；语义仍散、套节或偷换条件时，工具无命中也须退回。普通任务不建审计包、不交自证表；研究才保存过程。
 

@@ -1,6 +1,6 @@
 """Locate prose candidates; never rewrite, grade naturalness, or infer authorship.
 
-Usage: python audit_prose.py article.md [another.md ...]
+Usage: python audit_prose.py [--read-through] article.md [another.md ...]
 Reads UTF-8 Markdown and prints JSON. Does not write files or use the network.
 Exit status: 0 completed, 1 input read/encoding error, 2 invalid arguments.
 """
@@ -22,7 +22,7 @@ LINK = re.compile(r"(?<!!)\[([^\]]+)\]\((https?://[^)]+)\)")
 URL = re.compile(r"https?://[^\s<>]+")
 
 
-def paragraphs(text: str):
+def paragraphs(text: str, *, headings: list[tuple[int, str]] | None = None):
     pending: list[str] = []
     start = 0
     fence: tuple[str, int] | None = None
@@ -50,6 +50,8 @@ def paragraphs(text: str):
             reference_level = None
         if heading and REFERENCE_HEADING.match(line.strip()):
             reference_level = len(heading.group(1))
+        if heading and reference_level is None and headings is not None:
+            headings.append((line_no, line.strip()))
         protected = (
             reference_level is not None
             or re.match(r"^\s*\[\^[^\]]+\]:", line)
@@ -67,6 +69,29 @@ def paragraphs(text: str):
         pending.append(line)
     if pending:
         yield start, "\n".join(pending)
+
+
+def read_through(text: str) -> list[dict]:
+    """Section seams for a human editor. Keep empty sections and original line numbers."""
+    headings: list[tuple[int, str]] = []
+    # Consume the iterator once so headings use the same exclusions as prose.
+    blocks = list(paragraphs(text, headings=headings))
+    result = []
+    cursor = 0
+    if blocks and (not headings or blocks[0][0] < headings[0][0]):
+        headings.insert(0, (0, ""))
+    for i, (line, heading) in enumerate(headings):
+        end = headings[i + 1][0] if i + 1 < len(headings) else float("inf")
+        start = cursor
+        while cursor < len(blocks) and blocks[cursor][0] < end:
+            cursor += 1
+        edges = []
+        for index in sorted({start, cursor - 1}) if cursor > start else ():
+            number, body = blocks[index]
+            edges.append({"line": number, "text": body})
+        result.append({"heading_line": line or None, "heading": heading,
+                       "paragraph_count": cursor - start, "edges": edges})
+    return result
 
 
 def audit(text: str) -> dict:
@@ -136,12 +161,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path)
     parser.add_argument("--kind", type=parse_kinds, help="comma-separated finding kinds; default: all")
+    parser.add_argument("--read-through", action="store_true",
+                        help="include headings and full first/last prose paragraphs for local review")
     args = parser.parse_args()
     try:
-        documents = [
-            {"path": str(path), **audit(path.read_text(encoding="utf-8-sig"))}
-            for path in args.paths
-        ]
+        documents = []
+        for path in args.paths:
+            source = path.read_text(encoding="utf-8-sig")
+            document = {"path": str(path), **audit(source)}
+            if args.read_through:
+                document["read_through"] = read_through(source)
+            documents.append(document)
     except (OSError, UnicodeError) as exc:
         print(f"{parser.prog}: {exc}", file=sys.stderr)
         return 1
